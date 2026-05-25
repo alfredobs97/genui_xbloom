@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'xbloom/x_bloom_cubit.dart';
-import 'xbloom/x_bloom_state.dart';
-import 'xbloom/x_bloom_visual_panel.dart';
-import 'xbloom/x_bloom_assistant_chat.dart';
+import 'xbloom/bloc/bloc.dart';
+import 'xbloom/presentation/widgets/widgets.dart';
+import 'xbloom/presentation/screens/screens.dart';
+import 'xbloom/genui/xbloom_genui.dart';
 
 void main() {
   runApp(const XBloomApp());
 }
 
-class XBloomApp extends StatelessWidget {
+class XBloomApp extends StatefulWidget {
   const XBloomApp({super.key});
 
+  @override
+  State<XBloomApp> createState() => _XBloomAppState();
+}
+
+class _XBloomAppState extends State<XBloomApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -27,57 +32,58 @@ class XBloomApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: BlocProvider(
-        create: (context) => XBloomCubit(),
-        child: const XBloomDemoScreen(),
-      ),
+      home: BlocProvider(create: (context) => XBloomCubit(), child: const XBloomDemoScreen()),
     );
   }
 }
 
-class XBloomDemoScreen extends StatelessWidget {
+class XBloomDemoScreen extends StatefulWidget {
   const XBloomDemoScreen({super.key});
 
+  @override
+  State<XBloomDemoScreen> createState() => _XBloomDemoScreenState();
+}
+
+class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
+  late final XBloomDiagnosticOrchestrator _orchestrator;
+
+  @override
+  void initState() {
+    super.initState();
+    _initOrchestrator();
+  }
+
+  void _initOrchestrator() {
+    const apiKey = String.fromEnvironment('GEMINI_API_KEY');
+
+    if (apiKey.isEmpty) {
+      _logApiKeyError();
+    }
+
+    _orchestrator = XBloomDiagnosticOrchestrator(
+      cubit: context.read<XBloomCubit>(),
+      apiKey: apiKey,
+    );
+  }
+
+  void _logApiKeyError() {
+    debugPrint('[ERROR] GEMINI_API_KEY is not defined.');
+    debugPrint('Please add --dart-define=GEMINI_API_KEY=your_key to your run command');
+    debugPrint('or configure it in your launch.json.');
+  }
+
+  @override
+  void dispose() {
+    _orchestrator.dispose();
+    super.dispose();
+  }
+
   void _showAssistant(BuildContext context) {
-    final cubit = context.read<XBloomCubit>();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return BlocProvider.value(
-          value: cubit,
-          child: DraggableScrollableSheet(
-            initialChildSize: 0.75,
-            minChildSize: 0.5,
-            maxChildSize: 0.95,
-            builder: (_, scrollController) {
-              return Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFF1A1A1A),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                child: Column(
-                  children: [
-                    Center(
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const Expanded(child: XBloomAssistantChat()),
-                  ],
-                ),
-              );
-            },
-          ),
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => XBloomAssistantScreen(orchestrator: _orchestrator),
+      ),
     );
   }
 
@@ -144,10 +150,7 @@ class XBloomDemoScreen extends StatelessWidget {
                     builder: (context, value, child) {
                       return Transform.scale(
                         scale: value,
-                        child: Opacity(
-                          opacity: value.clamp(0.0, 1.0),
-                          child: child,
-                        ),
+                        child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
                       );
                     },
                     child: Container(
@@ -155,7 +158,10 @@ class XBloomDemoScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFF1E1E1E),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.8), width: 1.5),
+                        border: Border.all(
+                          color: Colors.blueAccent.withValues(alpha: 0.8),
+                          width: 1.5,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.blueAccent.withValues(alpha: 0.2),
@@ -175,7 +181,11 @@ class XBloomDemoScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'Hardware Issue',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: Colors.white,
+                                  ),
                                 ),
                                 Text(
                                   'AI Assistant is ready to help.',
@@ -190,7 +200,9 @@ class XBloomDemoScreen extends StatelessWidget {
                               backgroundColor: Colors.blueAccent,
                               foregroundColor: Colors.white,
                               elevation: 0,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                             child: const Text('GET HELP'),
                           ),
@@ -215,27 +227,26 @@ class XBloomDemoScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // Chaos Mode Segment
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: state.randomErrorEnabled 
-                        ? Colors.orangeAccent.withValues(alpha: 0.1) 
-                        : Colors.white.withValues(alpha: 0.03),
+                      color: state.randomErrorEnabled
+                          ? Colors.orangeAccent.withValues(alpha: 0.1)
+                          : Colors.white.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: state.randomErrorEnabled 
-                          ? Colors.orangeAccent.withValues(alpha: 0.3) 
-                          : Colors.white.withValues(alpha: 0.05)
+                        color: state.randomErrorEnabled
+                            ? Colors.orangeAccent.withValues(alpha: 0.3)
+                            : Colors.white.withValues(alpha: 0.05),
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          Icons.cyclone, 
-                          color: state.randomErrorEnabled ? Colors.orangeAccent : Colors.white24, 
-                          size: 20
+                          Icons.cyclone,
+                          color: state.randomErrorEnabled ? Colors.orangeAccent : Colors.white24,
+                          size: 20,
                         ),
                         const SizedBox(width: 12),
                         Column(
@@ -245,7 +256,9 @@ class XBloomDemoScreen extends StatelessWidget {
                             Text(
                               'CHAOS MODE',
                               style: TextStyle(
-                                color: state.randomErrorEnabled ? Colors.orangeAccent : Colors.white38,
+                                color: state.randomErrorEnabled
+                                    ? Colors.orangeAccent
+                                    : Colors.white38,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1,
@@ -253,7 +266,11 @@ class XBloomDemoScreen extends StatelessWidget {
                             ),
                             Text(
                               state.randomErrorEnabled ? 'ACTIVE' : 'OFF',
-                              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
@@ -272,11 +289,10 @@ class XBloomDemoScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16),
-                // Start Brew Button
                 ElevatedButton.icon(
-                  onPressed: isIdle 
-                    ? () => context.read<XBloomCubit>().startBrewingSimulated(250.0)
-                    : null,
+                  onPressed: isIdle
+                      ? () => context.read<XBloomCubit>().startBrewingSimulated(250.0)
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isIdle ? Colors.white : Colors.white10,
                     foregroundColor: isIdle ? Colors.black : Colors.white24,
@@ -285,7 +301,10 @@ class XBloomDemoScreen extends StatelessWidget {
                     elevation: 0,
                   ),
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('START', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  label: const Text(
+                    'START',
+                    style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                  ),
                 ),
               ],
             ),
