@@ -91,7 +91,19 @@ Catalog getDiagnosticCatalog({required XBloomCubit cubit}) {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () => cubit.runDiagnosticMotorTest(),
+                            onPressed: () {
+                              cubit.runDiagnosticMotorTest();
+                              itemContext.dispatchEvent(
+                                UserActionEvent(
+                                  name: 'diagnostic_action_completed',
+                                  sourceComponentId: itemContext.id,
+                                  context: {
+                                    'step_number': data['step_number'],
+                                    'instruction': data['instruction'],
+                                  },
+                                ),
+                              );
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white.withValues(alpha: 0.05),
                               foregroundColor: Colors.white,
@@ -224,7 +236,16 @@ Catalog getDiagnosticCatalog({required XBloomCubit cubit}) {
                         ),
                         const SizedBox(height: 12),
                         ElevatedButton.icon(
-                          onPressed: () => cubit.updateGrindSize(80),
+                          onPressed: () {
+                            cubit.updateGrindSize(80);
+                            itemContext.dispatchEvent(
+                              UserActionEvent(
+                                name: 'grinder_force_coarse_applied',
+                                sourceComponentId: itemContext.id,
+                                context: {'grind_size': 80},
+                              ),
+                            );
+                          },
                           icon: const Icon(Icons.settings_backup_restore),
                           label: const Text('FORCE MAX COARSE (80)'),
                           style: ElevatedButton.styleFrom(
@@ -235,7 +256,15 @@ Catalog getDiagnosticCatalog({required XBloomCubit cubit}) {
                         ),
                         const SizedBox(height: 8),
                         ElevatedButton.icon(
-                          onPressed: () => cubit.runReverseMotor(),
+                          onPressed: () {
+                            cubit.runReverseMotor();
+                            itemContext.dispatchEvent(
+                              UserActionEvent(
+                                name: 'grinder_reverse_motor_executed',
+                                sourceComponentId: itemContext.id,
+                              ),
+                            );
+                          },
                           icon: const Icon(Icons.history),
                           label: const Text('RUN REVERSE MOTOR'),
                           style: ElevatedButton.styleFrom(
