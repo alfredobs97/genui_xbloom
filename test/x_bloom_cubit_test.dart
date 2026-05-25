@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui_xbloom/xbloom/x_bloom_cubit.dart';
-import 'package:genui_xbloom/xbloom/x_bloom_state.dart';
+import 'package:genui_xbloom/xbloom/bloc/bloc.dart';
 
 void main() {
   late XBloomCubit cubit;

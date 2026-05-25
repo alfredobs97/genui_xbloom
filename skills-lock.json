@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "developing-genkit-dart": {
+      "source": "genkit-ai/skills",
+      "sourceType": "github",
+      "skillPath": "skills/developing-genkit-dart/SKILL.md",
+      "computedHash": "efb996c6300472acebd7a0f0934d7bd3984600a48f821e19ad82fd6d11f7fe9f"
+    },
+    "flutter-expert": {
+      "source": "sickn33/antigravity-awesome-skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter-expert/SKILL.md",
+      "computedHash": "e28eee451a918cfa15e89627fde48838dc63bf2a72d51b2af12ccc419fd7968b"
+    },
+    "flutter_fvm": {
+      "source": "alfredobs97/pizzathon",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/flutter_fvm/SKILL.md",
+      "computedHash": "986d96e18c599a42a82d0730b962e49dbb66685e6a99768cccd61ce16f933d8a"
+    },
+    "selective-documentation": {
+      "source": "alfredobs97/pizzathon",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/selective-documentation/SKILL.md",
+      "computedHash": "f75c35c83e92fbc11b3095f72f0c353fceb228cc01a562e05d7b05f1fcfcd790"
+    },
+    "using-git-worktrees": {
+      "source": "sickn33/antigravity-awesome-skills",
+      "sourceType": "github",
+      "skillPath": "skills/using-git-worktrees/SKILL.md",
+      "computedHash": "8529505ce1756a5bc6c56921af4c3ced575d7530553a2ddbff30cebefd95f036"
+    }
+  }
+}
