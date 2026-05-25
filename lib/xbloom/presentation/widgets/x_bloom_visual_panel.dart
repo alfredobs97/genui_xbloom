@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'x_bloom_cubit.dart';
-import 'x_bloom_state.dart';
+import '../../bloc/bloc.dart';
 
 /// An ultra-premium, minimalist redesign of the xBloom Studio visual panel.
 class XBloomVisualPanel extends StatelessWidget {
@@ -22,22 +21,15 @@ class XBloomVisualPanel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 1. Status Pill
               _StatusPill(status: state.ledStatus),
               const SizedBox(height: 60),
-
-              // 2. Hero Weight Display
               _HeroScale(
                 current: state.currentWeight,
                 target: state.targetWeight,
               ),
               const SizedBox(height: 80),
-
-              // 3. Grind Size Control
               _GrindControl(currentSize: state.grindSize),
               const SizedBox(height: 40),
-
-              // 4. Subtle Sensor Control
               _MinimalSensorButton(isDocked: state.isDripperDocked),
             ],
           ),
@@ -176,7 +168,7 @@ class _HeroScale extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 84,
-                fontWeight: FontWeight.w100, // Ultra-thin
+                fontWeight: FontWeight.w100,
                 letterSpacing: -2,
               ),
             ),
