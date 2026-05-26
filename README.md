@@ -107,7 +107,7 @@ We welcome contributions that push the boundaries of what's possible with Flutte
 <table align="center">
   <tr>
     <td align="center">
-      <img src="https://drive.google.com/file/d/1RzhdixZFzmm_-KTwnS-vQX0xq0Ieb0R6/view?usp=sharing" width="300px;" alt="Alfredo Bautista"/><br />
+      <img src="https://lh3.googleusercontent.com/d/1RzhdixZFzmm_-KTwnS-vQX0xq0Ieb0R6" width="300px;" alt="Alfredo Bautista"/><br />
       <sub><b>Alfredo Bautista</b></sub><br />
       <b>Google Developer Expert</b><br />
       <i>Flutter & Dart</i>
