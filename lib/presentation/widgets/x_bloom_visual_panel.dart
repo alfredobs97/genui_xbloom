@@ -8,7 +8,7 @@ class XBloomVisualPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<XBloomCubit, XBloomState>(
+    return BlocBuilder<MachineCubit, MachineState>(
       builder: (context, state) {
         return Container(
           width: double.infinity,
@@ -23,10 +23,7 @@ class XBloomVisualPanel extends StatelessWidget {
             children: [
               _StatusPill(status: state.ledStatus),
               const SizedBox(height: 60),
-              _HeroScale(
-                current: state.currentWeight,
-                target: state.targetWeight,
-              ),
+              _HeroScale(current: state.currentWeight, target: state.targetWeight),
               const SizedBox(height: 80),
               _GrindControl(currentSize: state.grindSize),
               const SizedBox(height: 40),
@@ -54,13 +51,11 @@ class _StatusPillState extends State<_StatusPill> with SingleTickerProviderState
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    );
-    _pulse = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
+    _pulse = Tween<double>(
+      begin: 0.4,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
     _updateAnimation();
   }
 
@@ -175,11 +170,7 @@ class _HeroScale extends StatelessWidget {
             const SizedBox(width: 8),
             const Text(
               'g',
-              style: TextStyle(
-                color: Colors.white24,
-                fontSize: 24,
-                fontWeight: FontWeight.w300,
-              ),
+              style: TextStyle(color: Colors.white24, fontSize: 24, fontWeight: FontWeight.w300),
             ),
           ],
         ),
@@ -234,7 +225,7 @@ class _GrindControl extends StatelessWidget {
             min: 1,
             max: 80,
             onChanged: (value) {
-              context.read<XBloomCubit>().updateGrindSize(value.toInt());
+              context.read<MachineCubit>().updateGrindSize(value.toInt());
             },
           ),
         ),
@@ -244,7 +235,11 @@ class _GrindControl extends StatelessWidget {
             _sizeLabel('1'),
             Text(
               '$currentSize',
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             _sizeLabel('80'),
           ],
@@ -253,10 +248,8 @@ class _GrindControl extends StatelessWidget {
     );
   }
 
-  Widget _sizeLabel(String text) => Text(
-        text,
-        style: const TextStyle(color: Colors.white24, fontSize: 12),
-      );
+  Widget _sizeLabel(String text) =>
+      Text(text, style: const TextStyle(color: Colors.white24, fontSize: 12));
 }
 
 class _MinimalSensorButton extends StatelessWidget {
@@ -268,7 +261,7 @@ class _MinimalSensorButton extends StatelessWidget {
     return Opacity(
       opacity: 0.4,
       child: TextButton.icon(
-        onPressed: () => context.read<XBloomCubit>().toggleDripperDocked(),
+        onPressed: () => context.read<MachineCubit>().toggleDripperDocked(),
         icon: Icon(
           isDocked ? Icons.check_circle_outline : Icons.error_outline,
           size: 14,

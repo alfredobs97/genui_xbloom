@@ -3,20 +3,20 @@ import 'package:flutter/cupertino.dart';
 import 'package:genkit/genkit.dart' as gk;
 import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:genui/genui.dart';
-import 'package:genui_xbloom/xbloom/bloc/bloc.dart';
-import 'package:genui_xbloom/xbloom/genui/diagnostic_catalog.dart';
+import 'package:genui_xbloom/bloc/bloc.dart';
+import 'package:genui_xbloom/genui/catalogs/diagnostic_catalog.dart';
 
 /// A different implementation of the transport using the Adapter Pattern
 /// Instead of using composition
 class GenkitTransportAdapter implements Transport {
   final gk.Genkit ai;
-  final XBloomCubit cubit;
+  final DiagnosticCubit diagnosticCubit;
   late final List<gk.Message> _history;
   final _adapter = A2uiTransportAdapter();
 
-  GenkitTransportAdapter({required this.ai, required this.cubit}) {
+  GenkitTransportAdapter({required this.ai, required this.diagnosticCubit}) {
     final systemPrompt = PromptBuilder.chat(
-      catalog: getDiagnosticCatalog(cubit: cubit),
+      catalog: getDiagnosticCatalog(diagnosticCubit: diagnosticCubit),
       systemPromptFragments: [
         '''You are the xBloom Technical Support AI. Troubleshooting hardware step-by-step.
 Ask the user step by step what is happening and help them through the process.'
@@ -77,7 +77,8 @@ Ask the user step by step what is happening and help them through the process.'
     try {
       dev.log('Starting AI generation stream...', name: 'GenUI.Transport');
       final stream = ai.generateStream(
-        model: googleAI.gemini('gemini-3-flash-preview'),
+        //model: googleAI.gemini('gemini-3-flash-preview'),
+        model: googleAI.gemini('gemini-flash-latest'),
         messages: _history,
       );
       // Now we need to create two sources to inject the response

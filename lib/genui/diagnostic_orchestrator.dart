@@ -4,17 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:genui/genui.dart';
 import 'package:genkit/genkit.dart' as gk;
 import 'package:genkit_google_genai/genkit_google_genai.dart';
-import 'package:genui_xbloom/xbloom/genui/genkit_adapter_transport.dart';
-import 'package:genui_xbloom/xbloom/genui/xbloom_genui.dart';
+import 'package:genui_xbloom/entities/entities.dart';
+import 'package:genui_xbloom/genui/transports/genkit_adapter_transport.dart';
+import 'package:genui_xbloom/genui/xbloom_genui.dart';
 import '../bloc/bloc.dart';
 
 /// Orchestrates the relationship between the physical machine state and the GenUI AI agent.
 class XBloomDiagnosticOrchestrator {
-  final XBloomCubit cubit;
+  final MachineCubit cubit;
+  final DiagnosticCubit diagnosticCubit;
   late final Conversation conversation;
   late final SurfaceController surfaceController;
   late final GenkitTransportAdapter transport;
-  StreamSubscription<XBloomState>? _stateSubscription;
+  StreamSubscription<MachineState>? _stateSubscription;
 
   final gk.Genkit ai;
 
@@ -22,24 +24,18 @@ class XBloomDiagnosticOrchestrator {
   final ValueNotifier<List<Message>> messages = ValueNotifier([]);
 
   XBloomDiagnosticOrchestrator({required this.cubit, required String apiKey})
-    : ai = gk.Genkit(plugins: [googleAI(apiKey: apiKey)]) {
+    : diagnosticCubit = DiagnosticCubit(),
+      ai = gk.Genkit(plugins: [googleAI(apiKey: apiKey)]) {
     dev.log('Initializing XBloomDiagnosticOrchestrator', name: 'GenUI.Orchestrator');
-    surfaceController = SurfaceController(catalogs: [getDiagnosticCatalog(cubit: cubit)]);
+    surfaceController = SurfaceController(
+      catalogs: [getDiagnosticCatalog(diagnosticCubit: diagnosticCubit)],
+    );
 
-    transport = GenkitTransportAdapter(ai: ai, cubit: cubit);
+    transport = GenkitTransportAdapter(ai: ai, diagnosticCubit: diagnosticCubit);
 
     conversation = Conversation(controller: surfaceController, transport: transport);
 
-    /*     _injectSystemContext('''
-You are the xBloom Technical Support AI. Troubleshooting hardware step-by-step.
-Ask the user step by step what is happening and help them through the process.
-If you need it, use catalog components. 
-- grind_calibrator, pour_selector, alignment_alert, recipe_success
-- diagnostic_step, sensor_monitor, grinder_jam_resolver
-'''); */
-
     _initListener();
-    _setupHardwareSynchronization();
   }
 
   void _initListener() {
@@ -74,23 +70,6 @@ If you need it, use catalog components.
       }
     });
   }
-
-  void _setupHardwareSynchronization() {
-    /*  _stateSubscription = cubit.stream.listen((state) {
-      if (state.ledStatus == 'error_misaligned') {
-        _injectSystemContext("[System Alert]: Magnetic dripper lost alignment.");
-      }
-      if (state.isDripperDocked &&
-          state.ledStatus != 'error_misaligned' &&
-          cubit.state.ledStatus == 'error_misaligned') {
-        _injectSystemContext("[System Status]: Sensor reports dripper is now SECURELY ALIGNED.");
-      }
-    }); */
-  }
-
-  /* void _injectSystemContext(String context) {
-    conversation.sendRequest(ChatMessage.system(context));
-  } */
 
   void dispose() {
     _stateSubscription?.cancel();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:genui/genui.dart';
-import 'package:genui_xbloom/xbloom/genui/xbloom_genui.dart';
+import 'package:genui_xbloom/entities/entities.dart';
 
 class MessageBuilder extends StatelessWidget {
   final Message message;

@@ -1,7 +1,7 @@
 import 'package:genkit/genkit.dart' as gk;
 import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:genui/genui.dart';
-import 'package:genui_xbloom/xbloom/genui/diagnostic_orchestrator.dart';
+import 'package:genui_xbloom/genui/diagnostic_orchestrator.dart';
 
 class GenkitTransport extends A2uiTransportAdapter {
   final gk.Genkit ai;

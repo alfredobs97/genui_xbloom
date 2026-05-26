@@ -2,7 +2,7 @@ import 'package:meta/meta.dart';
 
 /// Represents the state of the xBloom Studio coffee machine.
 @immutable
-class XBloomState {
+class MachineState {
   final int grindSize;
   final double currentWeight;
   final double targetWeight;
@@ -11,7 +11,7 @@ class XBloomState {
   final String activePourPattern;
   final bool randomErrorEnabled;
 
-  const XBloomState({
+  const MachineState({
     this.grindSize = 40,
     this.currentWeight = 0.0,
     this.targetWeight = 0.0,
@@ -22,7 +22,7 @@ class XBloomState {
   });
 
   /// Creates a copy of this state with the given fields replaced by the new values.
-  XBloomState copyWith({
+  MachineState copyWith({
     int? grindSize,
     double? currentWeight,
     double? targetWeight,
@@ -31,7 +31,7 @@ class XBloomState {
     String? activePourPattern,
     bool? randomErrorEnabled,
   }) {
-    return XBloomState(
+    return MachineState(
       grindSize: grindSize ?? this.grindSize,
       currentWeight: currentWeight ?? this.currentWeight,
       targetWeight: targetWeight ?? this.targetWeight,
@@ -45,7 +45,7 @@ class XBloomState {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is XBloomState &&
+      other is MachineState &&
           runtimeType == other.runtimeType &&
           grindSize == other.grindSize &&
           currentWeight == other.currentWeight &&

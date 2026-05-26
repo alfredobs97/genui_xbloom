@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'xbloom/bloc/bloc.dart';
-import 'xbloom/presentation/widgets/widgets.dart';
-import 'xbloom/presentation/screens/screens.dart';
-import 'xbloom/genui/xbloom_genui.dart';
+import 'bloc/bloc.dart';
+import 'presentation/widgets/widgets.dart';
+import 'presentation/screens/screens.dart';
+import 'genui/xbloom_genui.dart';
 
 void main() {
   runApp(const XBloomApp());
@@ -32,7 +32,7 @@ class _XBloomAppState extends State<XBloomApp> {
         ),
         useMaterial3: true,
       ),
-      home: BlocProvider(create: (context) => XBloomCubit(), child: const XBloomDemoScreen()),
+      home: BlocProvider(create: (context) => MachineCubit(), child: const XBloomDemoScreen()),
     );
   }
 }
@@ -61,7 +61,7 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
     }
 
     _orchestrator = XBloomDiagnosticOrchestrator(
-      cubit: context.read<XBloomCubit>(),
+      cubit: context.read<MachineCubit>(),
       apiKey: apiKey,
     );
   }
@@ -107,7 +107,7 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white38),
-            onPressed: () => context.read<XBloomCubit>().reset(),
+            onPressed: () => context.read<MachineCubit>().reset(),
             tooltip: 'Reset Machine',
           ),
         ],
@@ -138,7 +138,7 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
               bottom: 20,
               left: 24,
               right: 24,
-              child: BlocBuilder<XBloomCubit, XBloomState>(
+              child: BlocBuilder<MachineCubit, MachineState>(
                 buildWhen: (p, c) => p.ledStatus != c.ledStatus,
                 builder: (context, state) {
                   if (state.ledStatus != 'error_misaligned') return const SizedBox.shrink();
@@ -216,7 +216,7 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: BlocBuilder<XBloomCubit, XBloomState>(
+      bottomNavigationBar: BlocBuilder<MachineCubit, MachineState>(
         builder: (context, state) {
           final isIdle = state.ledStatus == 'idle' || state.ledStatus == 'success';
           return Container(
@@ -279,7 +279,7 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
                           scale: 0.8,
                           child: Switch(
                             value: state.randomErrorEnabled,
-                            onChanged: (_) => context.read<XBloomCubit>().toggleRandomError(),
+                            onChanged: (_) => context.read<MachineCubit>().toggleRandomError(),
                             activeTrackColor: Colors.orangeAccent.withValues(alpha: 0.5),
                             activeThumbColor: Colors.orangeAccent,
                           ),
@@ -291,7 +291,7 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
                 const SizedBox(width: 16),
                 ElevatedButton.icon(
                   onPressed: isIdle
-                      ? () => context.read<XBloomCubit>().startBrewingSimulated(250.0)
+                      ? () => context.read<MachineCubit>().startBrewingSimulated(250.0)
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isIdle ? Colors.white : Colors.white10,

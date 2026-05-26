@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:genui/genui.dart';
+import 'package:genui_xbloom/entities/entities.dart';
 import '../../genui/xbloom_genui.dart';
 import 'message_builder.dart';
 
 /// A context-aware AI chat assistant for the xBloom Studio.
-/// Adheres to expert Flutter architectural patterns: composition, 
+/// Adheres to expert Flutter architectural patterns: composition,
 /// clean state management, and specialized private widgets.
 class XBloomAssistantChat extends StatefulWidget {
   const XBloomAssistantChat({super.key, required this.orchestrator});
@@ -71,7 +72,7 @@ class _XBloomAssistantChatState extends State<XBloomAssistantChat> {
         border: Border.all(color: Colors.white10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -86,10 +87,7 @@ class _XBloomAssistantChatState extends State<XBloomAssistantChat> {
               scrollController: _scrollController,
             ),
           ),
-          _ChatInput(
-            controller: _inputController,
-            onSubmitted: _handleUserInput,
-          ),
+          _ChatInput(controller: _inputController, onSubmitted: _handleUserInput),
         ],
       ),
     );
@@ -112,11 +110,7 @@ class _ChatHeader extends StatelessWidget {
           SizedBox(width: 8),
           Text(
             'xBloom Assistant',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
           ),
           Spacer(),
           Icon(Icons.history, color: Colors.white24, size: 20),
@@ -127,10 +121,7 @@ class _ChatHeader extends StatelessWidget {
 }
 
 class _MessageListView extends StatelessWidget {
-  const _MessageListView({
-    required this.orchestrator,
-    required this.scrollController,
-  });
+  const _MessageListView({required this.orchestrator, required this.scrollController});
 
   final XBloomDiagnosticOrchestrator orchestrator;
   final ScrollController scrollController;
@@ -138,10 +129,7 @@ class _MessageListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        orchestrator.messages,
-        orchestrator.conversation.state,
-      ]),
+      listenable: Listenable.merge([orchestrator.messages, orchestrator.conversation.state]),
       builder: (context, _) {
         final messages = orchestrator.messages.value;
         final isThinking = orchestrator.conversation.state.value.isWaiting;
@@ -182,10 +170,7 @@ class _EmptyStatePlaceholder extends StatelessWidget {
         children: [
           Icon(Icons.chat_bubble_outline, color: Colors.white10, size: 48),
           SizedBox(height: 16),
-          Text(
-            'How can I help you today?',
-            style: TextStyle(color: Colors.white24),
-          ),
+          Text('How can I help you today?', style: TextStyle(color: Colors.white24)),
         ],
       ),
     );
@@ -203,7 +188,7 @@ class _ThinkingIndicator extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha: 0.05),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
@@ -213,19 +198,14 @@ class _ThinkingIndicator extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Thinking',
-              style: TextStyle(color: Colors.white38, fontSize: 13),
-            ),
+            const Text('Thinking', style: TextStyle(color: Colors.white38, fontSize: 13)),
             const SizedBox(width: 12),
             SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  Colors.white.withOpacity(0.1),
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white.withValues(alpha: 0.1)),
               ),
             ),
           ],
@@ -236,10 +216,7 @@ class _ThinkingIndicator extends StatelessWidget {
 }
 
 class _ChatInput extends StatelessWidget {
-  const _ChatInput({
-    required this.controller,
-    required this.onSubmitted,
-  });
+  const _ChatInput({required this.controller, required this.onSubmitted});
 
   final TextEditingController controller;
   final VoidCallback onSubmitted;

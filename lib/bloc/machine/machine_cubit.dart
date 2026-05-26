@@ -1,21 +1,20 @@
 import 'dart:async';
-import 'dart:developer' as developer;
 import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'x_bloom_state.dart';
+import 'machine_state.dart';
 
 /// Cubit for managing the state of the xBloom Studio coffee machine.
-class XBloomCubit extends Cubit<XBloomState> {
+class MachineCubit extends Cubit<MachineState> {
   Timer? _brewTimer;
   final _random = Random();
 
-  XBloomCubit() : super(const XBloomState());
+  MachineCubit() : super(const MachineState());
 
   /// Updates the grind size (1 to 80).
   /// If randomErrorEnabled is true, has a chance to trigger a hardware error.
   void updateGrindSize(int size) {
     if (size < 1 || size > 80) return;
-    
+
     emit(state.copyWith(grindSize: size));
 
     if (state.randomErrorEnabled && _random.nextDouble() < 0.3) {
@@ -37,13 +36,10 @@ class XBloomCubit extends Cubit<XBloomState> {
   /// Toggles the dripper docked status.
   void toggleDripperDocked() {
     final newDockedStatus = !state.isDripperDocked;
-    
+
     if (!newDockedStatus && state.ledStatus == 'brewing') {
       _pauseTimer();
-      emit(state.copyWith(
-        isDripperDocked: newDockedStatus,
-        ledStatus: 'error_misaligned',
-      ));
+      emit(state.copyWith(isDripperDocked: newDockedStatus, ledStatus: 'error_misaligned'));
     } else {
       emit(state.copyWith(isDripperDocked: newDockedStatus));
     }
@@ -52,11 +48,7 @@ class XBloomCubit extends Cubit<XBloomState> {
   /// Starts the brewing simulation with a target weight.
   void startBrewingSimulated(double target) {
     _stopTimer();
-    emit(state.copyWith(
-      targetWeight: target,
-      currentWeight: 0.0,
-      ledStatus: 'brewing',
-    ));
+    emit(state.copyWith(targetWeight: target, currentWeight: 0.0, ledStatus: 'brewing'));
 
     if (state.randomErrorEnabled && _random.nextBool()) {
       // Fail after 1.2 seconds
@@ -66,7 +58,7 @@ class XBloomCubit extends Cubit<XBloomState> {
         }
       });
     }
-    
+
     _startTimer();
   }
 
@@ -81,26 +73,13 @@ class XBloomCubit extends Cubit<XBloomState> {
   /// Resets the machine to its initial state.
   void reset() {
     _stopTimer();
-    emit(const XBloomState());
+    emit(const MachineState());
   }
 
   /// Manually triggers an error state for demonstration purposes.
   void simulateHardwareError() {
     _stopTimer();
-    emit(state.copyWith(
-      isDripperDocked: false,
-      ledStatus: 'error_misaligned',
-    ));
-  }
-
-  /// Simulates a diagnostic motor test.
-  void runDiagnosticMotorTest() {
-    developer.log('Running motor test sequence...');
-  }
-
-  /// Simulates running the grinder motor in reverse to clear a jam.
-  void runReverseMotor() {
-    developer.log('Running grinder in reverse...');
+    emit(state.copyWith(isDripperDocked: false, ledStatus: 'error_misaligned'));
   }
 
   void _startTimer() {
@@ -109,10 +88,7 @@ class XBloomCubit extends Cubit<XBloomState> {
       final newWeight = state.currentWeight + 1.5;
       if (newWeight >= state.targetWeight) {
         _stopTimer();
-        emit(state.copyWith(
-          currentWeight: state.targetWeight,
-          ledStatus: 'success',
-        ));
+        emit(state.copyWith(currentWeight: state.targetWeight, ledStatus: 'success'));
       } else {
         emit(state.copyWith(currentWeight: newWeight));
       }
