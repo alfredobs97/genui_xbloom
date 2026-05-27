@@ -16,11 +16,14 @@ dependencies:
   genkit: ^0.13.2
   genkit_google_genai: ^0.2.7
   flutter_markdown_plus: ^1.0.7
+  google_fonts: ^6.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.4.0
 
 flutter:
   uses-material-design: true
