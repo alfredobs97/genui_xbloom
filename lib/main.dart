@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'bloc/bloc.dart';
 import 'presentation/widgets/widgets.dart';
 import 'presentation/screens/screens.dart';
@@ -24,13 +25,23 @@ class _XBloomAppState extends State<XBloomApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF050505),
+        scaffoldBackgroundColor: const Color(0xFF070708),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blueAccent,
+          seedColor: const Color(0xFFDE9E36), // Premium warm amber/bronze
           brightness: Brightness.dark,
-          surface: const Color(0xFF121212),
+          surface: const Color(0xFF111113),
         ),
         useMaterial3: true,
+        textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme).copyWith(
+          bodyMedium: GoogleFonts.outfit(color: Colors.white70, letterSpacing: 0.2),
+          bodySmall: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+          titleMedium: GoogleFonts.lora(color: Colors.white, fontWeight: FontWeight.w500),
+          titleLarge: GoogleFonts.lora(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.5,
+          ),
+        ),
       ),
       home: BlocProvider(create: (context) => MachineCubit(), child: const XBloomDemoScreen()),
     );
@@ -69,7 +80,6 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
   void _logApiKeyError() {
     debugPrint('[ERROR] GEMINI_API_KEY is not defined.');
     debugPrint('Please add --dart-define=GEMINI_API_KEY=your_key to your run command');
-    debugPrint('or configure it in your launch.json.');
   }
 
   @override
@@ -92,22 +102,40 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text(
-          'STUDIO CONTROLLER',
-          style: TextStyle(
-            letterSpacing: 3,
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Colors.white70,
-          ),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'xBLOOM',
+              style: GoogleFonts.outfit(
+                letterSpacing: 6,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+            Text(
+              ' STUDIO',
+              style: GoogleFonts.lora(
+                letterSpacing: 2,
+                fontSize: 15,
+                fontWeight: FontWeight.w300,
+                color: const Color(0xFFDE9E36),
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFF070708).withOpacity(0.8),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white38),
-            onPressed: () => context.read<MachineCubit>().reset(),
+            icon: const Icon(Icons.restart_alt_rounded, color: Colors.white38, size: 20),
+            onPressed: () {
+              context.read<MachineCubit>().reset();
+            },
             tooltip: 'Reset Machine',
           ),
         ],
@@ -115,102 +143,52 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.center,
-            radius: 1.2,
-            colors: [Color(0xFF1A1A1A), Color(0xFF050505)],
-          ),
-        ),
+        color: const Color(0xFF070708),
         child: Stack(
           children: [
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 80),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 500),
-                  child: const XBloomVisualPanel(),
+            // Background Subtle Gold Radial Glow
+            Positioned(
+              top: -150,
+              left: -50,
+              right: -50,
+              child: Container(
+                height: 400,
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.center,
+                    radius: 1.0,
+                    colors: [const Color(0xFFDE9E36).withOpacity(0.04), Colors.transparent],
+                  ),
                 ),
               ),
             ),
-            // Proactive Help Overlay
-            Positioned(
-              bottom: 20,
-              left: 24,
-              right: 24,
-              child: BlocBuilder<MachineCubit, MachineState>(
-                buildWhen: (p, c) => p.ledStatus != c.ledStatus,
-                builder: (context, state) {
-                  if (state.ledStatus != 'error_misaligned') return const SizedBox.shrink();
 
-                  return TweenAnimationBuilder<double>(
-                    duration: const Duration(milliseconds: 500),
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    curve: Curves.elasticOut,
-                    builder: (context, value, child) {
-                      return Transform.scale(
-                        scale: value,
-                        child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E1E1E),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.blueAccent.withValues(alpha: 0.8),
-                          width: 1.5,
+            // Main Content Area
+            Positioned.fill(
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    // System Connection Status Row
+                    const _ConnectionStatusBar(),
+
+                    // Active Workspace Dials & Scale Dashboard
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 500),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              XBloomVisualPanel(),
+                              SizedBox(height: 40), // Padding to avoid clipping overlay
+                            ],
+                          ),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.blueAccent.withValues(alpha: 0.2),
-                            blurRadius: 30,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.auto_awesome, color: Colors.blueAccent, size: 28),
-                          const SizedBox(width: 16),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Hardware Issue',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                Text(
-                                  'AI Assistant is ready to help.',
-                                  style: TextStyle(color: Colors.white60, fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: () => _showAssistant(context),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blueAccent,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text('GET HELP'),
-                          ),
-                        ],
                       ),
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
             ),
           ],
@@ -220,96 +198,253 @@ class _XBloomDemoScreenState extends State<XBloomDemoScreen> {
         builder: (context, state) {
           final isIdle = state.ledStatus == 'idle' || state.ledStatus == 'success';
           return Container(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.05))),
-            ),
-            child: Row(
+            color: const Color(0xFF0A0A0C),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: state.randomErrorEnabled
-                          ? Colors.orangeAccent.withValues(alpha: 0.1)
-                          : Colors.white.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: state.randomErrorEnabled
-                            ? Colors.orangeAccent.withValues(alpha: 0.3)
-                            : Colors.white.withValues(alpha: 0.05),
+                if (state.ledStatus == 'error_misaligned')
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF131316),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFDE9E36).withOpacity(0.5),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFDE9E36).withOpacity(0.08),
+                            blurRadius: 24,
+                            spreadRadius: 2,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDE9E36).withOpacity(0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.auto_awesome,
+                              color: Color(0xFFDE9E36),
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Alignment Issue Detected',
+                                  style: GoogleFonts.outfit(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'I can help you troubleshoot and diagnose the error.',
+                                  style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => _showAssistant(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFDE9E36),
+                              foregroundColor: Colors.black,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'DIAGNOSE',
+                              style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.cyclone,
-                          color: state.randomErrorEnabled ? Colors.orangeAccent : Colors.white24,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CHAOS MODE',
-                              style: TextStyle(
+                  ),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0A0A0C),
+                    border: Border(top: BorderSide(color: Colors.white.withOpacity(0.04))),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: state.randomErrorEnabled
+                                ? const Color(0xFFDE9E36).withOpacity(0.06)
+                                : Colors.white.withOpacity(0.02),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: state.randomErrorEnabled
+                                  ? const Color(0xFFDE9E36).withOpacity(0.2)
+                                  : Colors.white.withOpacity(0.05),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.insights,
                                 color: state.randomErrorEnabled
-                                    ? Colors.orangeAccent
-                                    : Colors.white38,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
+                                    ? const Color(0xFFDE9E36)
+                                    : Colors.white24,
+                                size: 18,
                               ),
-                            ),
-                            Text(
-                              state.randomErrorEnabled ? 'ACTIVE' : 'OFF',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                              const SizedBox(width: 10),
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'CHAOS MODE',
+                                    style: GoogleFonts.outfit(
+                                      color: state.randomErrorEnabled
+                                          ? const Color(0xFFDE9E36)
+                                          : Colors.white30,
+                                      fontSize: 8,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
+                                  Text(
+                                    state.randomErrorEnabled ? 'FAILURES ON' : 'SIMULATE NORMAL',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white70,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        Transform.scale(
-                          scale: 0.8,
-                          child: Switch(
-                            value: state.randomErrorEnabled,
-                            onChanged: (_) => context.read<MachineCubit>().toggleRandomError(),
-                            activeTrackColor: Colors.orangeAccent.withValues(alpha: 0.5),
-                            activeThumbColor: Colors.orangeAccent,
+                              const Spacer(),
+                              Transform.scale(
+                                scale: 0.75,
+                                child: Switch(
+                                  value: state.randomErrorEnabled,
+                                  onChanged: (_) => context.read<MachineCubit>().toggleRandomError(),
+                                  activeTrackColor: const Color(0xFFDE9E36).withOpacity(0.4),
+                                  activeThumbColor: const Color(0xFFDE9E36),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                ElevatedButton.icon(
-                  onPressed: isIdle
-                      ? () => context.read<MachineCubit>().startBrewingSimulated(250.0)
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isIdle ? Colors.white : Colors.white10,
-                    foregroundColor: isIdle ? Colors.black : Colors.white24,
-                    minimumSize: const Size(140, 56),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    elevation: 0,
-                  ),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text(
-                    'START',
-                    style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                      ),
+                      const SizedBox(width: 14),
+                      ElevatedButton.icon(
+                        onPressed: isIdle && state.isDripperDocked
+                            ? () => context.read<MachineCubit>().startBrewingSimulated(250.0)
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isIdle && state.isDripperDocked
+                              ? const Color(0xFFDE9E36)
+                              : Colors.white.withOpacity(0.05),
+                          foregroundColor: isIdle && state.isDripperDocked
+                              ? Colors.black
+                              : Colors.white24,
+                          minimumSize: const Size(130, 50),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          elevation: 0,
+                        ),
+                        icon: const Icon(Icons.coffee_maker_rounded, size: 18),
+                        label: Text(
+                          'BREW',
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _ConnectionStatusBar extends StatelessWidget {
+  const _ConnectionStatusBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.greenAccent),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'CONNECTED (BLE)',
+                style: GoogleFonts.outfit(
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                  color: Colors.greenAccent,
+                ),
+              ),
+            ],
+          ),
+          BlocBuilder<MachineCubit, MachineState>(
+            builder: (context, state) {
+              return Row(
+                children: [
+                  Icon(
+                    state.isDripperDocked ? Icons.sensors_rounded : Icons.sensors_off_rounded,
+                    size: 12,
+                    color: state.isDripperDocked ? Colors.white30 : Colors.redAccent,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    state.isDripperDocked ? 'SENSORS OK' : 'SENSOR ERROR',
+                    style: GoogleFonts.outfit(
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: state.isDripperDocked ? Colors.white30 : Colors.redAccent,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }

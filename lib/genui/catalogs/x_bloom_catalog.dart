@@ -1,6 +1,7 @@
 import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:genui/genui.dart';
 import 'package:json_schema_builder/json_schema_builder.dart' as s;
 import '../../bloc/bloc.dart';
@@ -32,25 +33,44 @@ Catalog getXBloomCatalog(BuildContext context) {
         return StatefulBuilder(
           builder: (context, setState) {
             double localValue = current;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'GRIND CALIBRATOR',
-                  style: TextStyle(
-                    color: Colors.orangeAccent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 10,
+            return Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.02),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'GRIND CALIBRATOR (AI OVERRIDE)',
+                    style: GoogleFonts.outfit(
+                      color: const Color(0xFFDE9E36),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                      letterSpacing: 1.0,
+                    ),
                   ),
-                ),
-                Slider(
-                  value: localValue,
-                  min: min,
-                  max: max,
-                  onChanged: (v) => setState(() => localValue = v),
-                  onChangeEnd: (v) => context.read<MachineCubit>().updateGrindSize(v.toInt()),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: const Color(0xFFDE9E36),
+                      inactiveTrackColor: Colors.white.withValues(alpha: 0.06),
+                      thumbColor: const Color(0xFFDE9E36),
+                      overlayColor: const Color(0xFFDE9E36).withValues(alpha: 0.12),
+                      trackHeight: 2,
+                    ),
+                    child: Slider(
+                      value: localValue,
+                      min: min,
+                      max: max,
+                      onChanged: (v) => setState(() => localValue = v),
+                      onChangeEnd: (v) => context.read<MachineCubit>().updateGrindSize(v.toInt()),
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -77,39 +97,68 @@ Catalog getXBloomCatalog(BuildContext context) {
         return StatefulBuilder(
           builder: (context, setState) {
             String? selectedPattern;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'POUR PATTERN',
-                  style: TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 10,
+            return Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.02),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'AI RECIPE POUR PATTERN',
+                    style: GoogleFonts.outfit(
+                      color: const Color(0xFFDE9E36),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                      letterSpacing: 1.0,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: options
-                      .map(
-                        (opt) => ChoiceChip(
-                          label: Text(opt),
-                          selected: selectedPattern == opt,
-                          onSelected: (selected) {
-                            setState(() => selectedPattern = opt);
-                            context.read<MachineCubit>().setPourPattern(opt);
-                          },
-                        ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () => context.read<MachineCubit>().startBrewingSimulated(150.0),
-                  child: const Text('Start 150g Pour'),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: options
+                        .map(
+                          (opt) => ChoiceChip(
+                            label: Text(
+                              opt,
+                              style: GoogleFonts.outfit(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: selectedPattern == opt ? Colors.black : Colors.white70,
+                              ),
+                            ),
+                            selected: selectedPattern == opt,
+                            selectedColor: const Color(0xFFDE9E36),
+                            backgroundColor: Colors.white.withValues(alpha: 0.03),
+                            onSelected: (selected) {
+                              setState(() => selectedPattern = opt);
+                              context.read<MachineCubit>().setPourPattern(opt);
+                            },
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: () => context.read<MachineCubit>().startBrewingSimulated(150.0),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFDE9E36),
+                      foregroundColor: Colors.black,
+                      minimumSize: const Size(double.infinity, 44),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      'START 150g POUR PROFILE',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -138,30 +187,45 @@ Catalog getXBloomCatalog(BuildContext context) {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.redAccent.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+            color: Colors.redAccent.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+                  const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(message, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    child: Text(
+                      message,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 12.5,
+                        height: 1.35,
+                      ),
+                    ),
                   ),
                 ],
               ),
               if (showResume) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 ElevatedButton(
                   onPressed: () => context.read<MachineCubit>().resumeBrewing(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
+                    backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
                     foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 44),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    elevation: 0,
                   ),
-                  child: const Text('Resume Brewing'),
+                  child: Text(
+                    'RESUME BREWING PROCESS',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
+                  ),
                 ),
               ],
             ],
@@ -189,27 +253,35 @@ Catalog getXBloomCatalog(BuildContext context) {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.greenAccent.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.3)),
+            color: Colors.greenAccent.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.check_circle_outline, color: Colors.greenAccent),
+                  const Icon(Icons.check_circle_outline, color: Colors.greenAccent, size: 20),
                   const SizedBox(width: 12),
                   Text(
                     data['title'] as String,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 data['details'] as String,
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 12,
+                  height: 1.35,
+                ),
               ),
             ],
           ),

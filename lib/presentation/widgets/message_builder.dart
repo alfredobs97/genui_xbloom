@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:genui/genui.dart';
 import 'package:genui_xbloom/entities/entities.dart';
 
@@ -36,23 +37,46 @@ class MessageBuilder extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
       decoration: BoxDecoration(
-        color: isUser ? Colors.blueAccent : Colors.white12,
-        borderRadius: BorderRadius.circular(20).copyWith(
-          bottomRight: isUser ? const Radius.circular(0) : null,
-          bottomLeft: !isUser ? const Radius.circular(0) : null,
+        color: isUser ? const Color(0xFFDE9E36) : Colors.white.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(16).copyWith(
+          bottomRight: isUser ? const Radius.circular(2) : null,
+          bottomLeft: !isUser ? const Radius.circular(2) : null,
+        ),
+        border: Border.all(
+          color: isUser 
+              ? const Color(0xFFDE9E36).withOpacity(0.2)
+              : Colors.white.withOpacity(0.03),
         ),
         boxShadow: [
           if (isUser)
             BoxShadow(
-              color: Colors.blueAccent.withValues(alpha: 0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: const Color(0xFFDE9E36).withOpacity(0.12),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
         ],
       ),
-      child: MarkdownBody(data: text),
+      child: MarkdownBody(
+        data: text,
+        styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+          p: GoogleFonts.outfit(
+            color: isUser ? Colors.black : Colors.white.withOpacity(0.85),
+            fontSize: 13,
+            fontWeight: isUser ? FontWeight.w600 : FontWeight.w400,
+            height: 1.4,
+          ),
+          strong: GoogleFonts.outfit(
+            color: isUser ? Colors.black : Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+          code: GoogleFonts.shareTechMono(
+            backgroundColor: isUser ? Colors.black.withOpacity(0.1) : Colors.black26,
+            color: isUser ? Colors.black : const Color(0xFFDE9E36),
+          ),
+        ),
+      ),
     );
   }
 

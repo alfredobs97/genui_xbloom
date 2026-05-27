@@ -60,8 +60,9 @@ void main() {
     expect(cubit.state.ledStatus, 'brewing');
     expect(cubit.state.targetWeight, 3.0);
 
-    // Wait for two ticks (200ms each) -> 1.5 + 1.5 = 3.0
-    await Future.delayed(const Duration(milliseconds: 500));
+    // With 3.2 ml/s flow rate, 3.0g takes about 940ms (5 ticks of 200ms).
+    // Wait for 1.2s to ensure the periodic timer completes the brew.
+    await Future.delayed(const Duration(milliseconds: 1200));
 
     expect(cubit.state.currentWeight, 3.0);
     expect(cubit.state.ledStatus, 'success');

@@ -10,6 +10,10 @@ class MachineState {
   final String ledStatus;
   final String activePourPattern;
   final bool randomErrorEnabled;
+  final double waterTemp;
+  final double flowRate;
+  final int grinderRpm;
+  final String activeMode;
 
   const MachineState({
     this.grindSize = 40,
@@ -19,6 +23,10 @@ class MachineState {
     this.ledStatus = 'idle',
     this.activePourPattern = 'None',
     this.randomErrorEnabled = false,
+    this.waterTemp = 93.0,
+    this.flowRate = 3.2,
+    this.grinderRpm = 80,
+    this.activeMode = 'freesolo',
   });
 
   /// Creates a copy of this state with the given fields replaced by the new values.
@@ -30,6 +38,10 @@ class MachineState {
     String? ledStatus,
     String? activePourPattern,
     bool? randomErrorEnabled,
+    double? waterTemp,
+    double? flowRate,
+    int? grinderRpm,
+    String? activeMode,
   }) {
     return MachineState(
       grindSize: grindSize ?? this.grindSize,
@@ -39,6 +51,10 @@ class MachineState {
       ledStatus: ledStatus ?? this.ledStatus,
       activePourPattern: activePourPattern ?? this.activePourPattern,
       randomErrorEnabled: randomErrorEnabled ?? this.randomErrorEnabled,
+      waterTemp: waterTemp ?? this.waterTemp,
+      flowRate: flowRate ?? this.flowRate,
+      grinderRpm: grinderRpm ?? this.grinderRpm,
+      activeMode: activeMode ?? this.activeMode,
     );
   }
 
@@ -53,7 +69,11 @@ class MachineState {
           isDripperDocked == other.isDripperDocked &&
           ledStatus == other.ledStatus &&
           activePourPattern == other.activePourPattern &&
-          randomErrorEnabled == other.randomErrorEnabled;
+          randomErrorEnabled == other.randomErrorEnabled &&
+          waterTemp == other.waterTemp &&
+          flowRate == other.flowRate &&
+          grinderRpm == other.grinderRpm &&
+          activeMode == other.activeMode;
 
   @override
   int get hashCode =>
@@ -63,10 +83,14 @@ class MachineState {
       isDripperDocked.hashCode ^
       ledStatus.hashCode ^
       activePourPattern.hashCode ^
-      randomErrorEnabled.hashCode;
+      randomErrorEnabled.hashCode ^
+      waterTemp.hashCode ^
+      flowRate.hashCode ^
+      grinderRpm.hashCode ^
+      activeMode.hashCode;
 
   @override
   String toString() {
-    return 'XBloomState(grindSize: $grindSize, currentWeight: $currentWeight, targetWeight: $targetWeight, isDripperDocked: $isDripperDocked, ledStatus: $ledStatus, activePourPattern: $activePourPattern, randomErrorEnabled: $randomErrorEnabled)';
+    return 'XBloomState(grindSize: $grindSize, currentWeight: $currentWeight, targetWeight: $targetWeight, isDripperDocked: $isDripperDocked, ledStatus: $ledStatus, activePourPattern: $activePourPattern, randomErrorEnabled: $randomErrorEnabled, waterTemp: $waterTemp, flowRate: $flowRate, grinderRpm: $grinderRpm, activeMode: $activeMode)';
   }
 }
